@@ -1,0 +1,45 @@
+name: Kiem tra ShopLite
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - name: Lay ma nguon
+        uses: actions/checkout@v4
+
+      - name: Cai JDK 17 va cache Gradle
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+          cache-dependency-path: |
+            app/**/*.gradle*
+            app/gradle/wrapper/gradle-wrapper.properties
+
+      - name: Chay test
+        env:
+          CHAY_TEST: '1'
+        run: bash ./gradlew --no-daemon test
+
+      - name: Build JAR
+        run: bash ./gradlew --no-daemon bootJar
+
+      - name: Luu JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-jar
+          path: app/build/libs/shoplite.jar
+          if-no-files-found: error
